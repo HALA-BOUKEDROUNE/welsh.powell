@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Welsh-Powell – coloration de graphe</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--ink:#0F172A;--mute:#475569;--line:#E2E8F0;--blue:#1D4ED8;--green:#059669;--red:#DC2626;--violet:#7C3AED;--orange:#EA580C;--gold:#D97706;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:#F1F5F9;color:var(--ink);font-family:"Plus Jakarta Sans","Segoe UI",Roboto,Arial,sans-serif;font-size:16px;line-height:1.45}
+header{background:linear-gradient(115deg,#0F172A 0%,#16275E 60%,#1E3A8A 100%);border-bottom:4px solid var(--gold);color:#fff;padding:16px 28px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{width:46px;height:46px;border-radius:13px;background:linear-gradient(135deg,#FBBF24,#D97706);display:grid;place-items:center;font-size:24px;box-shadow:0 6px 16px -4px rgba(217,119,6,.7)}
+h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.02em}
+header p{margin:0;color:#BFD0F5;font-size:15px}
+.badge{margin-left:auto;border:1.5px solid #FBBF24;color:#FCD34D;background:rgba(251,191,36,.1);border-radius:99px;padding:7px 16px;font-weight:700;font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr);gap:18px;padding:18px 28px 28px;align-items:start}
+.col{display:flex;flex-direction:column;gap:16px;min-width:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 1px 2px rgba(15,23,42,.05),0 12px 28px -16px rgba(15,23,42,.25)}
+.card h2{margin:0 0 10px;font-size:17px;font-weight:800;display:flex;align-items:center;gap:8px}
+.card h2 span{display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#EEF2FF;font-size:15px}
+.stage{border-radius:12px;border:1px solid var(--line);background:radial-gradient(#CBD5E1 1.1px,transparent 1.4px) 0 0/22px 22px,#fff;position:relative;overflow:hidden}
+#hint{position:absolute;left:12px;top:12px;background:rgba(255,255,255,.95);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-size:14px;font-weight:600;color:var(--mute);box-shadow:0 4px 12px -6px rgba(15,23,42,.3)}
+#hint.on{border-color:var(--gold);color:#92400E;background:#FFFBEB}
+#graph{width:100%;height:auto;display:block;touch-action:none;user-select:none}
+#graph g[data-i]{cursor:grab}
+.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw .7s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.pulse{animation:pulse 1.3s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.95;stroke-width:5}50%{opacity:.35;stroke-width:12}}
+#banner{display:flex;gap:16px;align-items:center;border-left:10px solid var(--blue);min-height:128px;transition:border-color .4s}
+#bi{flex:none;width:62px;height:62px;border-radius:18px;display:grid;place-items:center;font-size:32px;transition:background .4s}
+.bh{font-size:23px;font-weight:800;line-height:1.2}
+.bd{font-size:18px;color:#334155;margin-top:4px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+button,select{font:inherit;font-weight:700;border-radius:10px;padding:9px 15px;cursor:pointer;transition:transform .15s,box-shadow .15s,filter .15s}
+button{border:0;color:#fff;background:linear-gradient(180deg,#2563EB,#1D4ED8);box-shadow:0 4px 12px -4px rgba(29,78,216,.6)}
+button:hover:not(:disabled){transform:translateY(-2px);filter:brightness(1.07)}
+button.g{background:linear-gradient(180deg,#10B981,#059669);box-shadow:0 4px 12px -4px rgba(5,150,105,.6)}
+button.r{background:linear-gradient(180deg,#EF4444,#DC2626);box-shadow:0 4px 12px -4px rgba(220,38,38,.6)}
+button.v{background:linear-gradient(180deg,#8B5CF6,#7C3AED);box-shadow:0 4px 12px -4px rgba(124,58,237,.6)}
+button.o{background:#fff;color:var(--blue);border:2px solid #BFDBFE;box-shadow:none}
+button.gold{background:#FFFBEB;color:#92400E;border:2px solid #FCD34D;box-shadow:none;width:100%}
+button.gold.on{background:linear-gradient(180deg,#FBBF24,#D97706);color:#fff;border-color:#D97706;box-shadow:0 0 0 4px rgba(217,119,6,.25),0 6px 16px -4px rgba(217,119,6,.7)}
+button:disabled{opacity:.45;cursor:not-allowed}
+select{background:#fff;color:var(--ink);border:2px solid var(--line);padding:7px 10px}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+label{display:flex;align-items:center;gap:10px;font-weight:700}
+input[type=range]{flex:1;accent-color:var(--gold)}
+.cx{font-size:34px;font-weight:800;color:var(--violet);letter-spacing:-.02em}
+.card p{margin:4px 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:#F8FAFC}
+.stat span{display:block;color:var(--mute);font-size:13px;font-weight:600}
+.big{font-size:28px;font-weight:800;line-height:1.15}
+.stat.hot{background:#FFF7ED;border-color:#FDBA74}.stat.hot .big{color:var(--orange)}
+.bar{height:12px;border-radius:99px;background:#E2E8F0;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#1D4ED8,#7C3AED,#D97706);transition:width .5s}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--mute);font-size:13px;font-weight:700;border-bottom:2px solid var(--line);padding:4px 6px}
+td{padding:5px 6px;border-bottom:1px solid #EEF2F7;font-weight:600}
+tr.cur td{background:#FFF7ED}
+.sw{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:6px;border:1px solid rgba(15,23,42,.2)}
+.split{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0}.split div{background:#F5F3FF;border:1px solid #DDD6FE;border-radius:10px;padding:6px 10px}.split span{display:block;font-size:13px;color:var(--mute);font-weight:600}.split b{font-size:24px;color:var(--violet)}.split em{font-style:normal;font-size:12px;color:var(--mute)}.ops{margin:4px 0;padding-left:20px}.note{font-size:14px;color:var(--mute)}
+@media(max-width:980px){main{grid-template-columns:1fr}.badge{margin-left:0}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.draw{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true">🎨</div>
+  <div><h1>Algorithme de Welsh-Powell</h1><p>Colorier un graphe : deux sommets reliés n’ont jamais la même couleur.</p></div>
+  <div class="badge">Problème NP-Complet • Heuristique Gloutonne O(V²)</div>
+</header>
+<main>
+<section class="col" aria-label="Visualisation">
+  <div class="card">
+    <div class="stage"><div id="hint"></div>
+    <svg id="graph" viewBox="0 0 720 440" role="img" aria-label="Graphe à colorier">
+      <defs>
+        <filter id="sh" x="-40%" y="-40%" width="180%" height="190%"><feDropShadow dx="0" dy="5" stdDeviation="4" flood-color="#0F172A" flood-opacity=".3"/></filter>
+        <radialGradient id="shine" cx=".35" cy=".28" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset=".6" stop-color="#fff" stop-opacity="0"/></radialGradient>
+      </defs>
+      <g id="gE"></g><g id="gN"></g>
+    </svg></div>
+  </div>
+  <div class="card" id="banner" aria-live="polite"><div id="bi"></div><div><div class="bh" id="bh"></div><div class="bd" id="bd"></div></div></div>
+</section>
+<section class="col" aria-label="Contrôles et statistiques">
+  <div class="card">
+    <h2><span>▶️</span>Animation</h2>
+    <div class="row"><button id="bStart" class="g">▶ Démarrer</button><button id="bStep">⏭ Étape suivante</button><button id="bReset" class="o">↺ Réinitialiser</button></div>
+    <label>Vitesse 🐢<input id="speed" type="range" min="1" max="10" value="4" aria-label="Vitesse">🐇</label>
+    <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+    <div style="font-size:14px;color:var(--mute);font-weight:600">Progression : <b id="pct">0 %</b></div>
+  </div>
+  <div class="card">
+    <h2><span>🛠️</span>Construire le graphe</h2>
+    <button id="bLinkMode" class="gold" aria-pressed="false">🔗 Mode Relier (Cliquer 2 sommets)</button>
+    <div class="row"><button id="bAdd" class="g">+ Sommet</button><button id="bDel" class="r">− Sommet</button><button id="bRand" class="v">🎲 Graphe aléatoire</button></div>
+    <div class="row">Relier <select id="sa" aria-label="Premier sommet"></select> et <select id="sb" aria-label="Second sommet"></select><button id="bLink" class="o">Relier / délier</button></div>
+  </div>
+  <div class="card">
+    <h2><span>⏱️</span>Complexité théorique</h2>
+    <div class="cx">O(V²)</div>
+    <p>Le compteur <b>Opérations</b> additionne deux choses :</p>
+    <ul class="ops"><li><b>Tri par degré</b> : une opération par comparaison entre deux sommets (tri par insertion, au plus V(V−1)/2).</li><li><b>Coloration</b> : pour chaque couleur, chaque sommet non colorié vérifie ses voisins un par un, jusqu’à en trouver un déjà de cette couleur (au moins 1 vérification).</li></ul>
+    <div class="split"><div><span>Tri</span><b id="oSort">0</b></div><div><span>Coloration</span><b id="oCol">0</b></div><div><span>Total</span><b id="oTot">0</b> <em id="oRat"></em></div></div>
+    <p class="note"><b>Pourquoi O(V²) ?</b> Le tri coûte au plus V²/2 comparaisons. Dans la version théorique (matrice d’adjacence), un sommet n’est comparé qu’aux sommets de la couleur en construction ; ces groupes étant disjoints, cela fait au plus V comparaisons par sommet, donc V² au total. Le compteur mesure l’exécution réelle : il donne l’ordre de grandeur, pas une limite stricte. Ici V² = <b id="v2">0</b>.</p>
+  </div>
+  <div class="card">
+    <h2><span>📈</span>Calcul &amp; statistiques en direct</h2>
+    <div class="stats">
+      <div class="stat hot"><span>Opérations</span><div class="big" id="sOps">0</div></div>
+      <div class="stat"><span>Sommets (V)</span><div class="big" id="sV">0</div></div>
+      <div class="stat"><span>Arêtes (E)</span><div class="big" id="sE">0</div></div>
+      <div class="stat"><span>Couleurs utilisées</span><div class="big" id="sC">0</div></div>
+      <div class="stat"><span>Étape</span><div class="big" id="sS">0</div></div>
+      <div class="stat"><span>Degré max (Δ)</span><div class="big" id="sD">0</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2><span>📋</span>Sommets triés par degré (ordre de passage)</h2>
+    <table><thead><tr><th>Rang</th><th>Sommet</th><th>Degré</th><th>Couleur</th><th>Statut</th></tr></thead><tbody id="tb"></tbody></table>
+  </div>
+</section>
+</main>
+<script>
+"use strict";
+const LET=[...Array(104)].map((_,i)=>"ABCDEFGHIJKLMNOPQRSTUVWXYZ"[i%26]+(i<26?"":Math.floor(i/26)));
+const COL=["#1D4ED8","#059669","#DC2626","#7C3AED","#EA580C","#0891B2","#DB2777","#A16207","#475569","#4D7C0F","#0F766E","#BE123C","#0369A1"];
+const NAM=["bleu","vert","rouge","violet","orange","turquoise","rose","ocre","gris","olive","sarcelle","framboise","azur"];
+const hx=(h,s,l)=>{s/=100;l/=100;const a=s*Math.min(l,1-l),f=t=>{const k=(t+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return"#"+[f(0),f(8),f(4)].map(x=>Math.round(255*x).toString(16).padStart(2,"0")).join("")};
+for(let i=COL.length;i<30;i++){COL.push(hx((i*137)%360,72,38));NAM.push("couleur "+(i+1))}
+const $=id=>document.getElementById(id);
+let n=7,edges=new Set(["0-1","0-2","0-3","1-2","1-4","2-5","3-4","3-6","4-5","5-6","1-6"]);
+let P=[],steps=[],ord=[],deg=[],cur=[],pos=0,ops=0,timer=null,lastS=null,linkMode=false,first=-1,fresh=new Set(),drag=null,sel=[0,1];
+const key=(a,b)=>a<b?a+"-"+b:b+"-"+a;
+const nb=i=>{const r=[];for(let j=0;j<n;j++)if(j!==i&&edges.has(key(i,j)))r.push(j);return r};
+const V=i=>"<b>"+LET[i]+"</b>";
+const C=c=>'<b style="color:'+COL[c]+'">'+NAM[c]+"</b>";
+const circ=(i,m)=>{const a=-Math.PI/2+2*Math.PI*i/m;return{x:360+280*Math.cos(a),y:220+155*Math.sin(a)}};
+const relayout=()=>{P=[...Array(n).keys()].map(i=>circ(i,n))};
+const clamp=v=>Math.max(36,Math.min(684,v));
+
+function build(){
+  deg=[...Array(n)].map((_,i)=>nb(i).length);
+  ord=[...Array(n).keys()];let cmp=0;
+  for(let i=1;i<n;i++){let j=i;while(j>0){cmp++;if(deg[ord[j-1]]<deg[ord[j]]){[ord[j-1],ord[j]]=[ord[j],ord[j-1]];j--}else break}}
+  steps=[{t:"sort",ops:cmp,ic:"📊",h:"On classe les sommets par degré",d:"Le degré est le nombre de voisins. Les sommets les plus connectés sont les plus difficiles à colorier : ils passent en premier. Ordre : "+ord.map(i=>LET[i]+" ("+deg[i]+")").join(" → ")}];
+  const col=Array(n).fill(-1);let left=n,c=0;
+  while(left>0){
+    steps.push({t:"new",c,ops:0,ic:"🎨",h:"Nouvelle couleur : le "+C(c),d:"On parcourt la liste dans l’ordre et on donne cette couleur à chaque sommet qui n’a aucun voisin déjà "+C(c)+"."});
+    for(const v of ord){
+      if(col[v]>=0)continue;
+      let u=-1,k=0;
+      for(const w of nb(v)){k++;if(col[w]===c){u=w;break}}
+      if(u<0){col[v]=c;left--;steps.push({t:"ok",v,c,ops:Math.max(1,k),ic:"✅",h:V(v)+" devient "+C(c),d:V(v)+" (degré "+deg[v]+") "+(k?"n’a aucun voisin "+C(c)+" : la couleur est libre.":"n’a aucun voisin : la couleur est libre.")})}
+      else steps.push({t:"no",v,u,c,ops:Math.max(1,k),ic:"⛔",h:V(v)+" ne peut pas être "+C(c),d:"Son voisin "+V(u)+" est déjà "+C(c)+" : deux sommets reliés ne peuvent pas avoir la même couleur. On passe au suivant."});
+    }
+    c++;
+  }
+  steps.push({t:"end",ops:0,ic:"🏆"});
+}
+const used=()=>new Set(cur.filter(x=>x>=0)).size;
+function stop(){if(timer){clearInterval(timer);timer=null}$("bStart").textContent="▶ Démarrer"}
+function reset(){stop();cur=Array(n).fill(-1);pos=0;ops=0;lastS=null;renderAll()}
+function step(){
+  if(pos>=steps.length)return false;
+  const s=steps[pos];pos++;ops+=s.ops;
+  if(s.t==="ok")cur[s.v]=s.c;
+  if(s.t==="end"){const k=used(),D=Math.max(0,...deg);s.h="Terminé : "+k+" couleur"+(k>1?"s":"")+" suffisent !";s.d=ops+" opérations. Garantie de l’algorithme : jamais plus de Δ + 1 = "+(D+1)+" couleurs. Ici "+k+" ≤ "+(D+1)+"."}
+  lastS=s;renderAll();return pos<steps.length;
+}
+function toggle(){
+  if(timer){stop();return}
+  if(pos>=steps.length)reset();
+  $("bStart").textContent="⏸ Pause";
+  const go=()=>{if(!step())stop()};
+  go();if(pos<steps.length)timer=setInterval(go,2200-$("speed").value*200);else stop();
+}
+function ep(a,b){const A=P[a],B=P[b],dx=B.x-A.x,dy=B.y-A.y,L=Math.hypot(dx,dy)||1,o=14;return"M"+A.x+" "+A.y+"Q"+((A.x+B.x)/2-dy/L*o)+" "+((A.y+B.y)/2+dx/L*o)+" "+B.x+" "+B.y}
+function renderGraph(){
+  const s=(pos>0&&steps[pos-1])||null,hv=s&&s.v!==undefined?s.v:-1,hu=s&&s.u!==undefined?s.u:-1;
+  let e="",g="";
+  for(const k of edges){const[a,b]=k.split("-").map(Number),hot=(a===hv&&b===hu)||(a===hu&&b===hv);
+    e+='<path d="'+ep(a,b)+'" pathLength="1" fill="none" stroke-linecap="round" stroke="'+(hot?"#DC2626":"#94A3B8")+'" stroke-width="'+(hot?6:3.5)+'"'+(fresh.has(k)?' class="draw"':"")+"/>"}
+  for(let i=0;i<n;i++){const{x,y}=P[i],c=cur[i];let ring="";
+    if(s&&i===hv&&s.c!==undefined)ring='<circle class="pulse" cx="'+x+'" cy="'+y+'" r="40" fill="none" stroke="'+COL[s.c]+'" stroke-width="6"/>';
+    else if(i===hu)ring='<circle cx="'+x+'" cy="'+y+'" r="38" fill="none" stroke="#DC2626" stroke-width="5" stroke-dasharray="7 5"/>';
+    if(first===i)ring+='<circle class="pulse" cx="'+x+'" cy="'+y+'" r="40" fill="rgba(251,191,36,.25)" stroke="#D97706" stroke-width="6"/>';
+    g+='<g data-i="'+i+'">'+ring+'<circle cx="'+x+'" cy="'+y+'" r="28" fill="'+(c>=0?COL[c]:"#FFFFFF")+'" stroke="'+(c>=0?COL[c]:"#334155")+'" stroke-width="4" filter="url(#sh)"/><circle cx="'+x+'" cy="'+y+'" r="26" fill="url(#shine)"/><text x="'+x+'" y="'+(y+8)+'" text-anchor="middle" font-size="24" font-weight="800" fill="'+(c>=0?"#fff":"#0F172A")+'" pointer-events="none">'+LET[i]+'</text><text x="'+x+'" y="'+(y+52)+'" text-anchor="middle" font-size="14" font-weight="700" fill="#475569" stroke="#fff" stroke-width="4" paint-order="stroke" pointer-events="none">d='+deg[i]+"</text></g>"}
+  $("gE").innerHTML=e;$("gN").innerHTML=g;
+  const h=$("hint");h.className=linkMode?"on":"";
+  h.textContent=linkMode?(first<0?"🔗 Mode Relier actif : cliquez un 1er sommet":"🔗 "+LET[first]+" choisi : cliquez le 2e sommet (déjà relié = suppression)"):"";h.style.display=linkMode?"block":"none";
+}
+function renderPanel(){
+  const s=lastS,c=s&&s.c!==undefined?COL[s.c]:(s&&s.t==="end"?"#059669":"#1D4ED8");
+  $("banner").style.borderLeftColor=c;$("bi").style.background=c+"22";
+  $("bi").textContent=s?s.ic:"💡";
+  $("bh").innerHTML=s?s.h:"Prêt à colorier !";
+  $("bd").innerHTML=s?s.d:"Appuyez sur « Démarrer » ou « Étape suivante » : chaque étape sera expliquée ici, en langage simple.";
+  $("sOps").textContent=ops;const so=pos>0?steps[0].ops:0;$("oSort").textContent=so;$("oCol").textContent=ops-so;$("oTot").textContent=ops;$("oRat").textContent="("+Math.round(100*ops/(n*n))+" % de V²)";$("sV").textContent=n;$("sE").textContent=edges.size;$("sC").textContent=used();
+  $("sS").textContent=pos+" / "+steps.length;$("sD").textContent=Math.max(0,...deg);$("v2").textContent=n*n;
+  const p=Math.round(100*pos/steps.length);$("fill").style.width=p+"%";$("pct").textContent=p+" %";
+  const ps=(pos>0&&steps[pos-1])||null,hv=ps&&ps.v!==undefined?ps.v:-1;
+  $("tb").innerHTML=ord.map((v,r)=>"<tr"+(v===hv?' class="cur"':"")+"><td>"+(r+1)+"</td><td>"+V(v)+"</td><td>"+deg[v]+"</td><td>"+(cur[v]>=0?'<span class="sw" style="background:'+COL[cur[v]]+'"></span>'+NAM[cur[v]]:"—")+"</td><td>"+(v===hv?"Analysé":cur[v]>=0?"Colorié":"En attente")+"</td></tr>").join("");
+  $("bStep").disabled=pos>=steps.length;$("bAdd").disabled=n>=26;$("bDel").disabled=n<=2;
+}
+const renderAll=()=>{renderGraph();renderPanel()};
+function fillSel(){
+  const o=[...Array(n).keys()].map(i=>"<option value="+i+">"+LET[i]+"</option>").join("");
+  $("sa").innerHTML=o;$("sb").innerHTML=o;$("sa").value=sel[0];$("sb").value=sel[1];
+}
+function changed(){stop();sel=[Math.min(sel[0],n-1),Math.min(sel[1],n-1)];if(first>=n)first=-1;fillSel();build();reset()}
+function toggleEdge(a,b){const k=key(a,b);if(edges.has(k))edges.delete(k);else{edges.add(k);fresh.add(k);setTimeout(()=>{fresh.delete(k)},900)}sel=[a,b]}
+function freeSpot(){let best=null,bd=-1;for(let t=0;t<80;t++){const p={x:60+Math.random()*600,y:50+Math.random()*330},d=Math.min(999,...P.map(q=>Math.hypot(q.x-p.x,q.y-p.y)));if(d>bd){bd=d;best=p}}return best}
+function clickNode(i){
+  if(!linkMode)return;
+  if(first<0){first=i;renderGraph();return}
+  if(first===i){first=-1;renderGraph();return}
+  toggleEdge(first,i);first=-1;changed();
+}
+const svg=$("graph");
+function pt(e){const q=svg.createSVGPoint();q.x=e.clientX;q.y=e.clientY;return q.matrixTransform(svg.getScreenCTM().inverse())}
+svg.addEventListener("pointerdown",e=>{const g=e.target.closest("[data-i]");if(!g)return;drag={i:+g.dataset.i,x:e.clientX,y:e.clientY,moved:false};fresh.clear();e.preventDefault()});
+addEventListener("pointermove",e=>{if(!drag)return;if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;drag.moved=true;const p=pt(e);P[drag.i]={x:clamp(p.x),y:Math.max(36,Math.min(404,p.y))};renderGraph()});
+addEventListener("pointerup",()=>{if(!drag)return;const d=drag;drag=null;if(!d.moved)clickNode(d.i)});
+$("bLinkMode").onclick=()=>{linkMode=!linkMode;first=-1;$("bLinkMode").classList.toggle("on",linkMode);$("bLinkMode").setAttribute("aria-pressed",linkMode);renderGraph()};
+$("bStart").onclick=toggle;
+$("bStep").onclick=()=>{stop();step()};
+$("bReset").onclick=reset;
+$("speed").oninput=()=>{if(timer){clearInterval(timer);timer=setInterval(()=>{if(!step())stop()},2200-$("speed").value*200)}};
+$("bAdd").onclick=()=>{if(n<26){n++;P.push(freeSpot());changed()}};
+$("bDel").onclick=()=>{if(n>2){n--;P.pop();edges=new Set([...edges].filter(k=>k.split("-").every(x=>+x<n)));changed()}};
+$("bRand").onclick=()=>{n=7+Math.floor(Math.random()*4);relayout();edges=new Set();first=-1;
+  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)if(Math.random()<.38)edges.add(key(i,j));
+  if(!edges.size)edges.add("0-1");changed()};
+$("bLink").onclick=()=>{const a=+$("sa").value,b=+$("sb").value;if(a!==b){toggleEdge(a,b);changed()}};
+$("sa").onchange=()=>{sel[0]=+$("sa").value};
+$("sb").onchange=()=>{sel[1]=+$("sb").value};
+relayout();fillSel();build();reset();
+</script>
+</body>
+</html>
